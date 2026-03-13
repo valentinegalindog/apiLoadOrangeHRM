@@ -1,0 +1,33 @@
+name: Gatling Performance Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  performance-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4           # v4 es la versión actual
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '11'               # alineado con el pom.xml (target 11)
+          distribution: 'temurin'
+          cache: maven                     # caché automático de ~/.m2
+
+      - name: Run Gatling tests
+        run: mvn gatling:test -Dgatling.runMultipleSimulations=true
+        # mvn install eliminado — gatling:test ya compila y resuelve dependencias
+
+      - name: Upload Gatling reports
+        uses: actions/upload-artifact@v4
+        if: always()                       # sube el reporte aunque los tests fallen
+        with:
+          name: gatling-reports
+          path: target/gatling
