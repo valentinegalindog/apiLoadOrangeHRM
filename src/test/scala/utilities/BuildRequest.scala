@@ -70,6 +70,5 @@ class BuildRequest(requestParams: RequestParams, outputPath: String = "target/ga
 
     s.exec(httpRequest)
       .exec(session => saveResponseInMemory(session))
-    // ← saveAllResponsesToFile() se llama en after{} de la Simulation, no aquí
   }
 }
